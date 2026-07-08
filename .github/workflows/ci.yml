@@ -10,16 +10,21 @@ permissions:
   contents: read
   packages: write
 
-env:
-  IMAGE_NAME: ghcr.io/${{ github.repository_owner }}/taskboard
-
 jobs:
   build-and-push:
     runs-on: ubuntu-latest
     outputs:
       image_tag: ${{ steps.meta.outputs.tag }}
+      image_name: ${{ steps.lowercase.outputs.image_name }}
     steps:
       - uses: actions/checkout@v4
+
+      # Forces the entire repository path to be lowercase
+      - name: Lowercase registry image name
+        id: lowercase
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          echo "image_name=ghcr.io/${OWNER_LOWER}/taskboard" >> "$GITHUB_OUTPUT"
 
       - name: Set image tag
         id: meta
@@ -41,8 +46,8 @@ jobs:
           context: .
           push: true
           tags: |
-            ${{ env.IMAGE_NAME }}:latest
-            ${{ env.IMAGE_NAME }}:${{ steps.meta.outputs.tag }}
+            ${{ steps.lowercase.outputs.image_name }}:latest
+            ${{ steps.lowercase.outputs.image_name }}:${{ steps.meta.outputs.tag }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -106,7 +111,7 @@ jobs:
         run: |
           helm install taskboard ./helm/taskboard \
             -f ./helm/taskboard/values-dev.yaml \
-            --set image.repository=${{ env.IMAGE_NAME }} \
+            --set image.repository=${{ needs.build-and-push.outputs.image_name }} \
             --set image.tag=${{ needs.build-and-push.outputs.image_tag }} \
             --wait --timeout 120s
 
