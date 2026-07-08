@@ -124,7 +124,10 @@ jobs:
         run: helm uninstall taskboard
 
       - name: Deploy via Kustomize (dev overlay)
-        run: kubectl apply -k ./kustomize/overlays/dev
+        run: |
+          # Create the missing namespace before applying the overlay configurations
+          kubectl create namespace taskboard-dev
+          kubectl apply -k ./kustomize/overlays/dev
 
       - name: Verify Kustomize deployment
         run: |
