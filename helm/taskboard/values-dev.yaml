@@ -1,0 +1,12 @@
+# Overrides for the dev environment
+env: dev
+replicaCount: 1
+
+image:
+  tag: latest
+
+autoscaling:
+  enabled: false
+
+ingress:
+  enabled: false

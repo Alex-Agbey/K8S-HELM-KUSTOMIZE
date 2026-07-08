@@ -1,0 +1,8 @@
+TaskBoard ({{ .Values.env }}) has been deployed.
+
+Check status:
+  kubectl get pods -l app.kubernetes.io/instance={{ .Release.Name }}
+
+Port-forward to test locally:
+  kubectl port-forward svc/{{ include "taskboard.fullname" . }} 8080:{{ .Values.service.port }}
+  curl http://localhost:8080/healthz

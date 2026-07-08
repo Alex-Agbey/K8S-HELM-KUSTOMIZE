@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: taskboard-prod
+
+resources:
+  - ../../base
+
+patches:
+  - path: replica-patch.yaml
+  - path: configmap-patch.yaml
+    target:
+      kind: ConfigMap
+      name: taskboard-config
+  - target:
+      kind: Deployment
+      name: taskboard
+    path: resources-patch.json
+
+images:
+  - name: ghcr.io/alex-agbey/taskboard
+    newTag: stable

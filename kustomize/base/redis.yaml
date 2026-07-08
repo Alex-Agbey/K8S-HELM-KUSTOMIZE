@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskboard-redis
+  labels:
+    app: taskboard-redis
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taskboard-redis
+  template:
+    metadata:
+      labels:
+        app: taskboard-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: taskboard-redis
+  labels:
+    app: taskboard-redis
+spec:
+  type: ClusterIP
+  ports:
+    - port: 6379
+      targetPort: 6379
+  selector:
+    app: taskboard-redis
